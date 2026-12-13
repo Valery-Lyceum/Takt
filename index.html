@@ -1,0 +1,2262 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="description"
+      content="Такт — тренажёр слепой печати с разбором ошибок на собственных текстах."
+    />
+    <title>Такт • Тренажёр слепой печати</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236250e9'/%3E%3Cpath stroke='white' stroke-width='4' d='M6 9h20M16 9v17'/%3E%3C/svg%3E"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #f4f5fb;
+        --paper: #fff;
+        --line: #e2e4f0;
+        --ink: #1d203b;
+        --muted: #656c87;
+        --light: #eff0f8;
+        --accent: #5d4add;
+        --tint: #eeebff;
+        --green: #107e69;
+        --red: #c43654;
+        --pink: #ffe2eb;
+        --shadow: 0 6px 24px #23205206, 0 2px 3px #23205204;
+        --shade: #10133273;
+        --key: #3a4058;
+        --a: #fce0e7;
+        --b: #ffebcd;
+        --c: #d0f0e5;
+        --d: #dae7ff;
+        --e: #e3ddff;
+      }
+      :root.dark {
+        color-scheme: dark;
+        --bg: #141522;
+        --paper: #1e2032;
+        --ink: #f3f4ff;
+        --muted: #b4b8cc;
+        --line: #34364b;
+        --light: #2c2e45;
+        --tint: #373357;
+        --accent: #b4a7ff;
+        --green: #68dbc0;
+        --red: #ff95ac;
+        --pink: #59283a;
+        --key: #edeffc;
+        --a: #583544;
+        --b: #564334;
+        --c: #245047;
+        --d: #2e466b;
+        --e: #463b6b;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.45 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      button,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      .file {
+        cursor: pointer;
+        border: none;
+        background: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 600;
+        min-height: 38px;
+        border-radius: 10px;
+        padding: 0 14px;
+        transition: background 0.12s;
+      }
+      button:hover,
+      .file:hover {
+        background: var(--light);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        flex-shrink: 0;
+        vertical-align: middle;
+      }
+      header {
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+      }
+      .bar,
+      main {
+        max-width: 1072px;
+        margin: auto;
+        padding: 0 24px;
+      }
+      .bar,
+      .row,
+      nav,
+      .tools,
+      .seg,
+      .legend,
+      .stat {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bar {
+        height: 74px;
+        justify-content: space-between;
+      }
+      .logo {
+        font-size: 26px;
+        letter-spacing: -1px;
+        font-weight: 750;
+        gap: 10px;
+        padding: 0 8px 0 0;
+      }
+      .logo svg {
+        width: 38px;
+        height: 38px;
+      }
+      nav {
+        height: 100%;
+        gap: 24px;
+      }
+      nav button {
+        height: 100%;
+        border-radius: 0;
+        color: var(--muted);
+        position: relative;
+        font-size: 15px;
+        padding: 0 7px;
+      }
+      nav .on {
+        color: var(--accent);
+      }
+      nav .on:after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 2px;
+        right: 2px;
+        height: 3px;
+        background: var(--accent);
+        border-radius: 4px;
+      }
+      .icon {
+        padding: 0;
+        width: 38px;
+        color: var(--muted);
+      }
+      .outline,
+      .file,
+      select {
+        background: var(--paper);
+        border: 1px solid var(--line);
+      }
+      .primary,
+      .primary:hover {
+        color: white;
+        background: #614ce2;
+      }
+      .primary:hover {
+        filter: brightness(1.09);
+      }
+      .row {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      main {
+        padding-bottom: 30px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 32px;
+        letter-spacing: -1px;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.4px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      .head {
+        margin: 32px 0 21px;
+      }
+      .seg {
+        padding: 4px;
+        background: var(--light);
+        border-radius: 12px;
+        gap: 2px;
+      }
+      .seg button {
+        min-height: 32px;
+        padding: 0 13px;
+        color: var(--muted);
+        border-radius: 8px;
+      }
+      .seg .on {
+        background: var(--paper);
+        box-shadow: 0 1px 5px #1f1b451a;
+        color: var(--accent);
+      }
+      .lang {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        padding: 3px;
+      }
+      .lang button {
+        font-size: 13px;
+      }
+      .lang button.on {
+        box-shadow: none;
+        background: var(--tint);
+      }
+      .box,
+      dialog {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 26px 30px;
+      }
+      .session {
+        padding: 0;
+        overflow: hidden;
+      }
+      .sessionTop {
+        padding: 18px 26px;
+        border-bottom: 1px solid var(--line);
+      }
+      .stat {
+        gap: 7px;
+        line-height: 1.2;
+        font-size: 14px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .stat svg {
+        color: var(--accent);
+      }
+      .stat b {
+        font-size: 18px;
+        color: var(--ink);
+      }
+      .stats {
+        gap: 26px;
+        display: flex;
+        align-items: center;
+      }
+      #viewport {
+        margin: 24px 32px 16px;
+        overflow: hidden;
+        height: 4.95em;
+        padding-left: 3px;
+        font:
+          clamp(21px, 2.2vw, 29px) / 1.65 Consolas,
+          "Liberation Mono",
+          monospace;
+        letter-spacing: 0.01em;
+        position: relative;
+        cursor: text;
+      }
+      #copy {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: none;
+        color: var(--muted);
+      }
+      #copy .done {
+        color: var(--green);
+      }
+      #copy .fix {
+        text-decoration: underline;
+        text-decoration-color: var(--red);
+        text-underline-offset: 5px;
+      }
+      #copy .now {
+        background: var(--tint);
+        box-shadow: -2px 0 var(--accent);
+        color: var(--accent);
+        border-radius: 3px;
+      }
+      #copy .bad {
+        color: var(--red);
+        background: var(--pink);
+        box-shadow: -2px 0 var(--red);
+      }
+      .foot {
+        padding: 0 28px 16px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .foot .tools {
+        gap: 4px;
+      }
+      #hint {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #hint svg {
+        color: var(--accent);
+      }
+      .error {
+        color: var(--red);
+      }
+      .track {
+        width: 100%;
+        height: 4px;
+        background: var(--light);
+      }
+      #fill {
+        height: 100%;
+        background: #715bf2;
+        transition: width 0.12s;
+      }
+      .khead {
+        margin: 22px 4px 14px;
+        font-size: 14px;
+      }
+      .khead button {
+        font-weight: 500;
+        min-height: 30px;
+        padding: 0 5px;
+        color: var(--muted);
+      }
+      .khead strong {
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .keys {
+        max-width: 946px;
+        margin: auto;
+      }
+      .keyrow {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 7px;
+      }
+      .key {
+        flex: var(--w, 1) 0 0;
+        min-width: 0;
+        height: clamp(36px, 5.9vh, 58px);
+        border: 1px solid #8789a32e;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--key);
+        background: var(--paper);
+        box-shadow:
+          0 2px 0 #8487a445,
+          0 3px 4px #18194606;
+      }
+      .key.extra {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .z0,
+      .z7 {
+        background: var(--a);
+      }
+      .z1,
+      .z6 {
+        background: var(--b);
+      }
+      .z2,
+      .z5 {
+        background: var(--c);
+      }
+      .z3 {
+        background: var(--d);
+      }
+      .z4 {
+        background: var(--e);
+      }
+      .key.home:after {
+        content: "";
+        position: absolute;
+        bottom: 5px;
+        width: 13px;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+        opacity: 0.5;
+      }
+      .key.target {
+        background: #6550e6;
+        color: #fff;
+        box-shadow:
+          0 3px #4732bc,
+          0 4px 12px #6951db44;
+      }
+      .key.miss {
+        background: #d94b67;
+        color: white;
+      }
+      .legend {
+        margin-top: 22px;
+        justify-content: center;
+        gap: 20px;
+        color: var(--muted);
+        font-size: 13px;
+        flex-wrap: wrap;
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend i {
+        width: 13px;
+        height: 13px;
+        border-radius: 4px;
+        border: 1px solid #9294b344;
+      }
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      .muted {
+        font-size: 15px;
+      }
+      .stack {
+        display: grid;
+        gap: 16px;
+      }
+      .lessons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .lessons button {
+        white-space: normal;
+        text-align: left;
+        justify-content: flex-start;
+        gap: 18px;
+        min-height: 108px;
+        padding: 20px;
+      }
+      .num {
+        font-size: 20px;
+        font-weight: bold;
+        color: var(--accent);
+        background: var(--tint);
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        flex-shrink: 0;
+      }
+      .lessons small {
+        display: block;
+        font-size: 14px;
+        font-weight: 400;
+        margin-top: 3px;
+      }
+      dialog {
+        color: var(--ink);
+        width: min(560px, 94%);
+        max-height: 92vh;
+        padding: 28px;
+      }
+      dialog::backdrop {
+        background: var(--shade);
+        backdrop-filter: blur(4px);
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        resize: vertical;
+        min-height: 130px;
+        padding: 14px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      #file {
+        max-width: 100%;
+        font-size: 14px;
+      }
+      .numbers {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        padding: 18px 0;
+        border-block: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .numbers b {
+        display: block;
+        font-size: 32px;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .accent {
+        color: var(--accent);
+      }
+      .pill {
+        display: inline-block;
+        background: var(--tint);
+        color: var(--accent);
+        padding: 5px 11px;
+        border-radius: 8px;
+        font-weight: 600;
+        margin: 2px 6px 2px 0;
+        font-size: 15px;
+      }
+      .flex {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .wide {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        padding: 11px 9px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+      }
+      th {
+        font-weight: 500;
+        color: var(--muted);
+      }
+      th:first-child,
+      td:first-child,
+      th:nth-child(2),
+      td:nth-child(2) {
+        text-align: left;
+      }
+      #chart {
+        display: flex;
+        align-items: end;
+        gap: 6px;
+        height: 140px;
+        border-bottom: 1px solid var(--line);
+        padding-top: 25px;
+      }
+      #chart div {
+        background: #8775ed;
+        position: relative;
+        border-radius: 4px 4px 0 0;
+        flex: 1;
+        max-width: 64px;
+      }
+      #chart div:last-child {
+        background: #4b37c4;
+      }
+      #chart span {
+        position: absolute;
+        top: -23px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 13px;
+      }
+      #warning {
+        margin: 10px auto;
+        text-align: center;
+        color: var(--red);
+        font-size: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-height: 820px) {
+        .bar {
+          height: 60px;
+        }
+        .head {
+          margin: 19px 0 15px;
+        }
+        .sessionTop {
+          padding: 12px 24px;
+        }
+        #viewport {
+          margin: 16px 28px 10px;
+          font-size: 24px;
+        }
+        .khead {
+          margin: 14px 3px 10px;
+        }
+        .foot {
+          padding-bottom: 9px;
+        }
+        .legend {
+          margin-top: 16px;
+        }
+        .key {
+          height: clamp(34px, 5.8vh, 46px);
+        }
+      }
+      @media (max-width: 820px) {
+        .bar,
+        main {
+          padding-inline: 14px;
+        }
+        nav {
+          gap: 4px;
+        }
+        nav button {
+          font-size: 14px;
+        }
+        .stats {
+          gap: 14px;
+        }
+        .sessionTop {
+          padding: 14px 18px;
+        }
+        .keyrow {
+          gap: 3px;
+        }
+        .key {
+          font-size: 15px;
+          border-radius: 6px;
+        }
+        .key.extra {
+          font-size: 11px;
+        }
+        .legend {
+          gap: 10px;
+        }
+        .head {
+          margin-top: 18px;
+        }
+        h1 {
+          font-size: 26px;
+        }
+        .tools {
+          gap: 5px;
+        }
+        .foot {
+          padding-inline: 18px;
+        }
+        #viewport {
+          margin-inline: 20px;
+        }
+      }
+      @media (max-width: 650px) {
+        .bar {
+          height: auto;
+          flex-wrap: wrap;
+          padding-top: 10px;
+          gap: 4px;
+        }
+        .logo {
+          font-size: 22px;
+        }
+        .logo svg {
+          width: 31px;
+          height: 31px;
+        }
+        nav {
+          order: 3;
+          width: 100%;
+          height: 44px;
+          justify-content: space-between;
+        }
+        nav button {
+          font-size: 13px;
+        }
+        nav svg {
+          display: none;
+        }
+        .lessons {
+          grid-template-columns: 1fr;
+        }
+        .numbers {
+          grid-template-columns: 1fr 1fr;
+        }
+        .key {
+          font-size: 12px;
+          height: 30px;
+        }
+        .key.extra {
+          font-size: 0;
+        }
+        .legend {
+          font-size: 11px;
+        }
+        .seg button {
+          padding: 0 9px;
+        }
+        .stats {
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .stat {
+          gap: 4px;
+          font-size: 12px;
+        }
+        .stat b {
+          font-size: 15px;
+        }
+        .stat svg {
+          width: 15px;
+        }
+        .box:not(.session),
+        dialog {
+          padding: 18px;
+        }
+        #viewport {
+          font-size: 20px;
+        }
+        .foot {
+          font-size: 13px;
+        }
+        .khead {
+          font-size: 12px;
+        }
+        #chart span {
+          font-size: 10px;
+        }
+      }
+      #viewport.codeView {
+        font-size: clamp(17px, 1.63vw, 23px);
+        line-height: 1.45;
+        height: 8.7em;
+        margin-block: 14px 10px;
+      }
+      .codeView #copy {
+        color: var(--ink);
+        white-space: break-spaces;
+      }
+      #copy [data-syntax="keyword"]:not(.done, .now) {
+        color: var(--accent);
+        font-weight: bold;
+      }
+      #copy [data-syntax="number"]:not(.done, .now) {
+        color: #b55219;
+      }
+      #copy [data-syntax="literal"]:not(.done, .now) {
+        color: #187190;
+      }
+      .dark #copy [data-syntax="number"]:not(.done, .now) {
+        color: #ffb07a;
+      }
+      .dark #copy [data-syntax="literal"]:not(.done, .now) {
+        color: #7ed4ef;
+      }
+      #copy [data-syntax="mark"]:not(.now) {
+        opacity: 0.52;
+      }
+      #copy .done[data-syntax] {
+        opacity: 0.64;
+      }
+      #copy .now[data-syntax] {
+        outline: 1px solid var(--accent);
+      }
+      #tabKey.alternative {
+        box-shadow: inset 0 0 0 2px var(--accent);
+        color: var(--accent);
+      }
+      #generate {
+        color: var(--accent);
+        font-size: 14px;
+      }
+      #generate svg {
+        width: 17px;
+      }
+      #topic {
+        max-width: 186px;
+        font-size: 14px;
+      }
+      .sessionTop > .tools,
+      .head > .tools {
+        flex-wrap: wrap;
+      }
+      .codePreview {
+        font-family: Consolas, monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+        background: var(--light);
+        padding: 14px;
+        border-radius: 8px;
+      }
+      @media (max-height: 820px) {
+        #viewport.codeView {
+          font-size: 18px;
+          height: 7.25em;
+          margin-block: 12px 9px;
+        }
+      }
+      @media (max-width: 650px) {
+        .sessionTop .seg {
+          flex-wrap: wrap;
+        }
+        .sessionTop .seg button {
+          font-size: 12px;
+          padding: 0 6px;
+        }
+        .sessionTop .seg svg {
+          display: none;
+        }
+        #viewport.codeView {
+          font-size: 16px;
+        }
+        .head > .tools {
+          gap: 7px;
+        }
+        .head > .tools button {
+          padding-inline: 10px;
+          font-size: 13px;
+        }
+        .foot .tools {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <button class="logo" data-go="train" aria-label="Такт, тренировка">
+          <svg viewBox="0 0 40 40">
+            <rect width="40" height="40" fill="#604ce1" rx="12" />
+            <path d="M9 12H31M20 12V30" stroke="white" stroke-width="4.3" stroke-linecap="round" />
+            <path d="M10 21v5M30 19v4" stroke="#cbc4ff" stroke-width="4" stroke-linecap="round" /></svg
+          >Такт
+        </button>
+        <nav>
+          <button data-go="train" data-icon="keys">Тренировка</button
+          ><button data-go="course" data-icon="book">Уроки</button
+          ><button data-go="log" data-icon="chart">Статистика</button>
+        </nav>
+        <div class="tools">
+          <button class="icon" id="theme" title="Сменить тему"></button
+          ><button class="icon" id="help" title="Как заниматься" data-icon="help"></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div id="warning" hidden>Браузер запретил сохранение. История доступна до закрытия страницы.</div>
+      <div id="screen"></div>
+    </main>
+    <dialog id="modal"></dialog>
+    <script>
+      "use strict";
+      const $ = (s) => document.querySelector(s),
+        $$ = (s) => [...document.querySelectorAll(s)];
+      const paths = {
+        keys: "M4 5H20Q22 5 22 7V17Q22 19 20 19H4Q2 19 2 17V7Q2 5 4 5 M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8",
+        book: "M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20",
+        chart: "M4 20v-6m7 6V4m7 16V9",
+        moon: "M21 13A9 9 0 1 1 11 3A7.5 7.5 0 0 0 21 13",
+        sun: "M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
+        help: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01",
+        file: "M14 2H5V22H19V7L14 2V7H19M8 12H16M8 16H13",
+        time: "M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M12 7V12L15 14",
+        speed: "M3 18A10 10 0 1 1 21 18H3M12 14L17 9M13 14a1 1 0 1 1-2 0a1 1 0 1 1 2 0",
+        code: "M7 6L1 12L7 18M17 6L23 12L17 18M14 3L10 21",
+        random:
+          "M3 6H5Q8 6 11 12T18 18H21M17 14L21 18L17 22M3 18H5Q7 18 9 15M14 8Q16 6 18 6H21M17 2L21 6L17 10",
+        aim: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M12 12h.1",
+        redo: "M4 5V11H10M4 11a8 8 0 1 1 1 6",
+        next: "M4 12H20M14 6L20 12L14 18",
+        pause: "M8 5V19M16 5V19",
+        play: "M6 4V20L20 12Z",
+        close: "M6 6L18 18M6 18L18 6",
+        hand: "M9 12V4a1.5 1.5 0 0 1 3 0V10V3a1.5 1.5 0 0 1 3 0v7V5a1.5 1.5 0 0 1 3 0v6V8a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7H12Q8 22 6 18L2 12Q3 9 6 12L9 15Z",
+        hide: "M2 12Q12 -3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
+        text: "M4 6H20M4 12H20M4 18H14",
+        focus: "M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15M8 12H16M12 8V16",
+      };
+      function icon(k) {
+        return (
+          '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+          paths[k] +
+          '"/></svg>'
+        );
+      }
+      function icons() {
+        $$("[data-icon]").forEach((b) => {
+          b.insertAdjacentHTML("afterbegin", icon(b.dataset.icon));
+          b.removeAttribute("data-icon");
+          if (b.title) b.setAttribute("aria-label", b.title);
+        });
+      }
+      function esc(s) {
+        return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      }
+      const screenBox = $("#screen"),
+        modal = $("#modal");
+      const storageKey = "takt.typing.v1";
+      let db = { lang: "ru", dark: false, keys: true, history: [], passed: {} };
+      try {
+        Object.assign(db, JSON.parse(localStorage.getItem(storageKey)) || {});
+      } catch {
+        $("#warning").hidden = false;
+      }
+      function save() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(db));
+        } catch {
+          $("#warning").hidden = false;
+        }
+      }
+      function theme() {
+        document.documentElement.classList.toggle("dark", db.dark);
+        $("#theme").innerHTML = icon(db.dark ? "sun" : "moon");
+      }
+      $("#theme").onclick = () => {
+        db.dark = !db.dark;
+        theme();
+        save();
+      };
+      // Генераторы работают локально. Блоки одного сюжета совместимы между собой.
+      function pick(a) {
+        return a[Math.floor(Math.random() * a.length)];
+      }
+      function randomInt(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+      }
+      function shuffled(items) {
+        const a = [...items];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = randomInt(0, i);
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+      const seen = new Map();
+      function fresh(id, make) {
+        const recent = seen.get(id) || [];
+        let value = make();
+        for (let i = 0; i < 32 && recent.includes(value); i++) value = make();
+        seen.set(id, [value, ...recent.slice(0, 11)]);
+        return value;
+      }
+      const scenes = {
+        ru: [
+          [
+            "Утром|В субботу|На рассвете|В начале ноября",
+            "мы сели в электричку|мы добрались до станции|мы купили билеты на поезд",
+            "У кассы дремал рыжий кот|Пахло кофе и свежей выпечкой|Часы над входом спешили на пять минут",
+            "Через час за окном уже мелькали сосны|К полудню мы увидели море|К обеду мы были в соседнем городе",
+          ],
+          [
+            "После лекции|В конце занятия|Перед зачётом|После перерыва",
+            "мы ещё раз разобрали задачу|мы сравнили два решения|мы сверили расчёты",
+            "На доске осталось несколько формул|В последней строке обнаружилась опечатка|Один из примеров пришлось пересчитать",
+            "Теперь можно было сдавать работу|Оставалось только записать ответ|Сосед по парте попросил показать ему решение",
+          ],
+          [
+            "В воскресенье|Перед праздником|После завтрака|Утром",
+            "мы отправились на рынок|мы вышли за покупками|мы заглянули на ярмарку",
+            "У входа продавали яблоки и мёд|Из пекарни тянуло корицей|Возле цветочной лавки стояли корзины с лавандой",
+            "Домой мы вернулись с пакетом груш|По дороге домой мы купили хлеб|На обратном пути мы зашли в кофейню",
+          ],
+          [
+            "К вечеру|К концу дня|К полудню|После дождя",
+            "на реке стало тихо|ветер стих|выглянуло солнце",
+            "Лодка качалась у старой пристани|Над водой кружили чайки|На песке виднелись следы птиц",
+            "Мы прошли вдоль берега до самого моста|Мы устроили привал у воды|Мы сели на берегу и достали термос",
+          ],
+          [
+            "Перед турниром|Сегодня утром|На тренировке|Вчера вечером",
+            "мы сыграли партию в шашки|мы разобрали трудную позицию|мы повторили знакомый дебют",
+            "На шестом ходу белые заняли центр|Чёрные предложили размен|Соперник первым провёл шашку в дамки",
+            "В конце партии мы согласились на ничью|После игры мы записали все ходы|Потом мы поменялись цветами и сыграли ещё раз",
+          ],
+          [
+            "Вчера|На выходных|Утром|После занятий",
+            "мы открыли старый проект|мы проверили новую версию программы|мы запустили тесты",
+            "Один из примеров дал неожиданный ответ|В таблице не хватало последней строки|Программа пропускала первое число",
+            "Причиной оказался неверный индекс|Ошибка нашлась в условии цикла|Через полчаса все тесты прошли успешно",
+          ],
+          [
+            "В начале весны|В конце августа|Прошлой осенью|Этой зимой",
+            "в городе открыли библиотеку|мы нашли уютную читальню|мы зашли в новую библиотеку",
+            "У окна стоял длинный дубовый стол|В зале было тихо и светло|На полках у входа лежали новые журналы",
+            "Я выбрал книгу о путешествиях|Мы остались там до закрытия|Я взял с полки сборник рассказов",
+          ],
+          [
+            "Утром|После обеда|В пятницу|В конце недели",
+            "мы поднялись на крышу обсерватории|мы пришли в планетарий|мы отправились на экскурсию",
+            "Экскурсовод рассказал о спутниках Юпитера|Нам показали карту звёздного неба|Мы узнали, как находить Полярную звезду",
+            "Вечером мы долго смотрели на звёзды|Дома я зарисовал несколько созвездий|На память мы купили открытки с видами Луны",
+          ],
+        ],
+        en: [
+          [
+            "Early in the morning|Last Friday|After breakfast|On a sunny afternoon",
+            "we boarded a train|we bought tickets at the station|we started our journey",
+            "The coach was almost empty|I found a seat by the window|There was a dog under the seat",
+            "An hour later we reached the coast|We got off at the next stop|The train followed the river for miles",
+          ],
+          [
+            "After class|This morning|During the break|Yesterday",
+            "we checked the results|we opened the project|we ran the tests",
+            "One number was missing|The last row was empty|The first result looked wrong",
+            "We fixed the loop and tried again|A small change solved the problem|We found the mistake in the first line",
+          ],
+          [
+            "Just before sunset|On Saturday|In the afternoon|After lunch",
+            "we went to the lake|we walked along the shore|we crossed the old bridge",
+            "A small boat drifted past us|A bird landed on a stone|The water was as still as glass",
+            "We took a few pictures|We sat down and shared a snack|We stayed until the stars came out",
+          ],
+          [
+            "On Sunday|Last weekend|Yesterday|Before dinner",
+            "we visited a bookshop|we went to the library|we explored the reading room",
+            "A cat was asleep on the stairs|The shelves were full of old books|The floor creaked under our feet",
+            "I found a book about space|We looked through a pile of magazines|I picked up a collection of short stories",
+          ],
+          [
+            "On a cold morning|Last Monday|Before work|At noon",
+            "we walked into a cafe|we stopped for a cup of tea|we found a quiet bakery",
+            "The air smelled of cinnamon|There were fresh rolls on the counter|The tables were made of pine",
+            "We ordered a slice of apple pie|We chose a table by the window|We bought some bread for the trip",
+          ],
+          [
+            "Before the contest|Last night|At the club|After school",
+            "we played a game of chess|we studied a tricky opening|we set up a chessboard",
+            "My friend moved a pawn|I started with my favorite move|We agreed to play without a clock",
+            "The game ended in a draw|We wrote down every move|We switched sides for another round",
+          ],
+          [
+            "At the weekend|After the storm|On a quiet evening|Just after dawn",
+            "we walked up the hill|we took a path through the woods|we left the village",
+            "The sky was clear|A cool wind blew from the north|The path was covered in leaves",
+            "We could see the town below|We stopped to rest under a tree|We followed the trail back to the farm",
+          ],
+          [
+            "Before the lecture|At the museum|On our first day|In the science lab",
+            "we studied a map of the sky|we learned about the moon|we watched a short film about space",
+            "Our teacher showed us a telescope|The group asked a lot of questions|We drew the planets in our notebooks",
+            "I wanted to know more about Mars|We decided to start a science club|We planned a visit to the observatory",
+          ],
+        ],
+      };
+      const bags = {};
+      function story(lang) {
+        if (!bags[lang]?.length) bags[lang] = shuffled(scenes[lang]);
+        const parts = bags[lang].pop();
+        return fresh("story" + lang, () => {
+          const [time, action, detail, end] = parts.map((s) => pick(s.split("|")));
+          return time + " " + action + ". " + detail + ". " + end + ".";
+        });
+      }
+      function regular(timed = false) {
+        const lang = db.lang;
+        return {
+          mode: timed ? "time" : "text",
+          label: timed ? "На время" : "Текст",
+          lang,
+          text: timed ? Array.from({ length: 48 }, () => story(lang)).join(" ") : story(lang),
+          limit: timed ? duration : 0,
+        };
+      }
+      const lessonBanks = {
+        ru: [
+          "фыва олдж ао вл ыд фж ав ол вы жо фа ал ды до ва ла ож да",
+          "пар рад лад вал вол вода дрова право повар пора жара плов дар пара двор лава выдра фара лавра пропал провод водопад",
+          "река урок перо окно гора парк рука город вагон круг кот дуга полка кедр флаг орех щука звук шов экран ухо городок поход поворот",
+          "зима мост мир семья письмо берег юла чай меч сыр шить весна ночь юг яхта тень маяк борт цвет рыба месяц сумка мысль нить мяч",
+          "ст:стол:место:стул:мост пр:пример:проект:правило:привет тр:тропа:утро:метро:центр ск:склон:скорость:доска:маска но:окно:ночь:номер:давно по:поле:поезд:поворот:поиск ра:работа:трава:игра:гора",
+        ],
+        en: [
+          "asdf jkl; fj dk sl a; fa jd ks la as df jk l; sd kl f; aj",
+          "had glass flag fall hall flash glad salad ask half flask dad lad dash sad hash gas saga has glad alfalfa",
+          "type quiet writer paper power tower water row park right door key yellow star letter quote read tree tight night write joy warm",
+          "move brave mixed zoom voice next calm book zero music extra zebra voice value box black cave town size time main moon bike",
+          "th:the:that:think:other st:stop:first:stone:fast sh:shop:share:fish:short tr:train:tree:street:true ch:each:chess:chair:check er:river:later:paper:water in:into:winter:kind:rain",
+        ],
+      };
+      function lessonText(lang, i) {
+        return fresh(lang + i, () => {
+          const ru = lang === "ru";
+          if (i <= 3) {
+            const a = shuffled(lessonBanks[lang][i].split(" "));
+            if (i === 0)
+              return [ru ? "фыва олдж" : "asdf jkl;", ...a.slice(0, 12), ru ? "олдж фыва" : "jkl; asdf"].join(
+                " ",
+              );
+            if (i === 1)
+              return (
+                shuffled((ru ? "ап ро пж фа од ла" : "fg hj gh fj dk sl").split(" ")).join(" ") +
+                " " +
+                a.slice(0, 10).join(" ")
+              );
+            const row =
+              lang === "ru" ? (i === 2 ? "йцукенгшщзхъ" : "ячсмитьбю") : i === 2 ? "qwertyuiop" : "zxcvbnm";
+            return (
+              shuffled(row)
+                .join("")
+                .match(/.{1,2}/g)
+                .join(" ") +
+              " " +
+              a.slice(0, 10).join(" ")
+            );
+          }
+          if (i === 4)
+            return shuffled(lessonBanks[lang][4].split(" "))
+              .slice(0, 4)
+              .map((group) => {
+                const [pair, ...words] = group.split(":");
+                return [pair, ...shuffled(words).slice(0, 3)].join(" ");
+              })
+              .join(" ");
+          if (i === 5) {
+            const who = pick(
+              ru
+                ? ["Иван", "Саша", "Егор", "Анна", "Мария", "Олег"]
+                : ["Maria", "Peter", "Olivia", "Anna", "Alex", "Tom"],
+            );
+            const item = pick(
+              ru
+                ? ["книгу", "тетрадь", "ручку", "линейку", "карту", "флешку"]
+                : ["book", "pen", "ruler", "map", "pencil", "notebook"],
+            );
+            const place = pick(
+              ru
+                ? ["на столе", "на полке", "у окна", "в кабинете", "в рюкзаке"]
+                : ["on the table", "on the shelf", "near the window", "in my bag", "in the classroom"],
+            );
+            return ru
+              ? who + ", ты помнишь, куда мы положили " + item + "? Кажется, она " + place + ". Спасибо!"
+              : who + ", where is my " + item + "? I think it is " + place + ". Thank you!";
+          }
+          const time = randomInt(8, 19) + ":" + pick(["00", "15", "30", "45"]);
+          if (i === 6) {
+            const a = randomInt(11, 99),
+              b = randomInt(1, 10),
+              c = randomInt(2, 9);
+            return [
+              shuffled("0123456789").join("").match(/../g).join(" "),
+              time,
+              randomInt(5, 99) + "%",
+              a + "+" + b + "=" + (a + b),
+              a + "-" + b + "=" + (a - b),
+              b + "*" + c + "=" + b * c,
+              "(" + a + "+" + b + ")*" + c + "=" + (a + b) * c,
+            ].join(" ");
+          }
+          return (
+            (ru
+              ? "Запись от " +
+                randomInt(1, 28) +
+                " " +
+                pick(["мая", "июня", "октября", "декабря"]) +
+                ", " +
+                time +
+                ". "
+              : "Journal entry, " +
+                pick(["May", "June", "October", "December"]) +
+                " " +
+                randomInt(1, 28) +
+                ", " +
+                time +
+                ". ") + story(lang)
+          );
+        });
+      }
+      const descriptions = [
+        "ФЫВА и ОЛДЖ / ASDF и JKL;",
+        "Слова на среднем ряду",
+        "Клавиши верхнего ряда и слова",
+        "Переходы к нижнему ряду",
+        "Четыре пары букв в разных словах",
+        "Shift, запятые, вопросы и восклицания",
+        "Время, проценты и выражения",
+        "Дата, время и небольшой рассказ",
+      ];
+      // Фрагменты C++ рассчитаны на тело main либо на объявление функции вне main.
+      // Приложение только показывает код и проверяет нажатия. Введённый код не исполняется.
+      const topics = ["Все темы", "Переменные", "Условия", "Циклы", "Массивы и списки", "Функции"];
+      const languages = ["C++", "Python"];
+      let codeChoice = "C++",
+        area = 0;
+      function snippet(language, topic) {
+        const cpp = language === "C++",
+          x = pick(["x", "a", "left", "first", "start"]),
+          y = pick(["y", "b", "right", "second", "end"]),
+          k = pick(["i", "j", "k", "idx"]),
+          v = pick(["value", "number", "score", "item", "n"]),
+          nums = pick(["data", "values", "scores", "numbers"]),
+          out = pick(["total", "result", "answer", "sum"]),
+          a = randomInt(15, 80),
+          b = randomInt(2, 9),
+          n = randomInt(5, 16),
+          op = pick(["+", "-", "*", "%"]),
+          rel = pick(["<", ">", "<=", ">=", "==", "!="]),
+          arr = Array.from({ length: 5 }, () => randomInt(1, 99)).join(", "),
+          fn = pick(["combine", "calculate", "apply", "solve"]),
+          word = pick(["ready", "done", "start", "hello", "test"]);
+        const upper = n * 5,
+          stop = n + 1,
+          simpleOp = op === "%" ? "+" : op;
+        const pairs = [
+          [],
+          [
+            [
+              `int ${x} = ${a};
+int ${y} = ${b};
+int ${out} = ${x} ${op} ${y};
+std::cout << ${out};`,
+              `${x} = ${a}
+${y} = ${b}
+${out} = ${x} ${op} ${y}
+print(${out})`,
+            ],
+            [
+              `double price = ${a}.5;
+int count = ${b};
+double cost = price * count;
+std::cout << cost;`,
+              `price = ${a}.5
+count = ${b}
+cost = price * count
+print(cost)`,
+            ],
+            [
+              `std::string text = "${word}";
+int size = text.size();
+std::cout << text << ": " << size;`,
+              `text = "${word}"
+size = len(text)
+print(f"{text}: {size}")`,
+            ],
+          ],
+          [
+            [
+              `int ${v} = ${a};
+if (${v} % ${b} == 0) {
+    std::cout << "yes";
+} else {
+    std::cout << "no";
+}`,
+              `${v} = ${a}
+if ${v} % ${b} == 0:
+    print("yes")
+else:
+    print("no")`,
+            ],
+            [
+              `int ${x} = ${a}, ${y} = ${n};
+if (${x} ${rel} ${y}) {
+    ${y} += ${b};
+}
+std::cout << ${y};`,
+              `${x}, ${y} = ${a}, ${n}
+if ${x} ${rel} ${y}:
+    ${y} += ${b}
+print(${y})`,
+            ],
+            [
+              `int ${v} = ${a};
+bool valid = ${v} >= ${b} && ${v} < ${upper};
+if (valid) {
+    std::cout << ${v};
+}`,
+              `${v} = ${a}
+valid = ${b} <= ${v} < ${upper}
+if valid:
+    print(${v})`,
+            ],
+          ],
+          [
+            [
+              `int ${out} = 0;
+for (int ${k} = 1; ${k} <= ${n}; ++${k}) {
+    ${out} += ${k} * ${b};
+}
+std::cout << ${out};`,
+              `${out} = 0
+for ${k} in range(1, ${stop}):
+    ${out} += ${k} * ${b}
+print(${out})`,
+            ],
+            [
+              `int ${v} = ${a};
+while (${v} > 0) {
+    std::cout << ${v} << " ";
+    ${v} -= ${b};
+}`,
+              `${v} = ${a}
+while ${v} > 0:
+    print(${v})
+    ${v} -= ${b}`,
+            ],
+            [
+              `for (int ${k} = 0; ${k} < ${n}; ${k}++) {
+    if (${k} % ${b} == 0) {
+        std::cout << ${k};
+    }
+}`,
+              `for ${k} in range(${n}):
+    if ${k} % ${b} == 0:
+        print(${k})`,
+            ],
+          ],
+          [
+            [
+              `int ${nums}[] = {${arr}};
+int ${out} = 0;
+for (int ${v} : ${nums}) {
+    ${out} += ${v};
+}
+std::cout << ${out};`,
+              `${nums} = [${arr}]
+${out} = 0
+for ${v} in ${nums}:
+    ${out} += ${v}
+print(${out})`,
+            ],
+            [
+              `std::vector<int> ${nums} = {${arr}};
+${nums}.push_back(${a});
+std::sort(${nums}.begin(), ${nums}.end());
+std::cout << ${nums}[0];`,
+              `${nums} = [${arr}]
+${nums}.append(${a})
+${nums}.sort()
+print(${nums}[0])`,
+            ],
+            [
+              `int ${nums}[] = {${arr}};
+for (int ${k} = 0; ${k} < 5; ++${k}) {
+    ${nums}[${k}] *= ${b};
+}`,
+              `${nums} = [${arr}]
+for ${k} in range(len(${nums})):
+    ${nums}[${k}] *= ${b}`,
+            ],
+          ],
+          [
+            [
+              `int ${fn}(int ${x}, int ${y}) {
+    int ${out} = ${x} ${simpleOp} ${y};
+    return ${out};
+}`,
+              `def ${fn}(${x}, ${y}):
+    ${out} = ${x} ${simpleOp} ${y}
+    return ${out}
+print(${fn}(${a}, ${b}))`,
+            ],
+            [
+              `bool is_multiple(int ${v}) {
+    return ${v} % ${b} == 0;
+}`,
+              `def is_multiple(${v}):
+    return ${v} % ${b} == 0
+print(is_multiple(${a}))`,
+            ],
+            [
+              `int clamp_low(int ${v}) {
+    if (${v} < ${n}) {
+        return ${n};
+    }
+    return ${v};
+}`,
+              `def clamp_low(${v}):
+    if ${v} < ${n}:
+        return ${n}
+    return ${v}
+print(clamp_low(${a}))`,
+            ],
+          ],
+        ];
+        return pick(pairs[topic])[cpp ? 0 : 1];
+      }
+      function programming(language = codeChoice, filter = area) {
+        codeChoice = language;
+        area = filter;
+        const topic = filter || randomInt(1, 5);
+        return {
+          mode: "code",
+          language,
+          lang: "en",
+          topic,
+          label: language + " / " + topics[topic],
+          text: fresh(language + topic, () => snippet(language, topic)),
+        };
+      }
+      function newTask() {
+        if (unit.mode === "code") return start(programming());
+        if (unit.mode === "course") return lesson(unit.lesson);
+        start(regular(!!unit.limit));
+      }
+      // Перенос строки имеет собственный индекс во входной строке, как и остальные символы.
+      function codeGlyphs(text) {
+        const colors = [];
+        for (const m of text.matchAll(
+          /"[^"\n]*"|\b(?:int|double|std|bool|for|if|else|while|return|def|print|len|in|range|vector|string)\b|\b\d+\b/g,
+        )) {
+          const kind = m[0][0] === '"' ? "literal" : /^\d/.test(m[0]) ? "number" : "keyword";
+          for (let i = 0; i < m[0].length; i++) colors[m.index + i] = kind;
+        }
+        let indent = true;
+        return [...text]
+          .map((c, i) => {
+            const space = indent && c === " ";
+            if (c !== " ") indent = c === "\n";
+            const mark = c === "\n" ? "↵\n" : space ? "·" : esc(c);
+            return (
+              '<span data-syntax="' +
+              (space || c === "\n" ? "mark" : colors[i] || "normal") +
+              '">' +
+              mark +
+              "</span>"
+            );
+          })
+          .join("");
+      }
+      function indentSize() {
+        if (!unit.language || !unit.text.startsWith("    ", run.n)) return 0;
+        const line = unit.text.lastIndexOf("\n", run.n - 1) + 1;
+        const lead = unit.text.slice(line, run.n);
+        return /^ *$/.test(lead) && lead.length % 4 === 0 ? 4 : 0;
+      }
+
+      const names = [
+        "Основная позиция",
+        "Средний ряд",
+        "Верхний ряд",
+        "Нижний ряд",
+        "Частые сочетания",
+        "Заглавные и знаки",
+        "Цифры и символы",
+        "Контрольный текст",
+      ];
+      const layout = {
+        ru: ["ё1234567890-=", "йцукенгшщзхъ\\", "фывапролджэ", "ячсмитьбю."],
+        en: ["`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"],
+      };
+      const shift = {
+        ru: ['Ё!"№;%:?*()_+', "ЙЦУКЕНГШЩЗХЪ/", "ФЫВАПРОЛДЖЭ", "ЯЧСМИТЬБЮ,"],
+        en: ["~!@#$%^&*()_+", "QWERTYUIOP{}|", 'ASDFGHJKL:"', "ZXCVBNM<>?"],
+      };
+      const zones = ["0012334456777", "0123344567777", "01233445677", "0123344567"];
+      const fingers = [
+        "Левый мизинец",
+        "Левый безымянный",
+        "Левый средний",
+        "Левый указательный",
+        "Правый указательный",
+        "Правый средний",
+        "Правый безымянный",
+        "Правый мизинец",
+        "Большой палец",
+      ];
+      function locate(ch, lang) {
+        if (ch === "\n") return { r: 2, c: 11, z: 7, high: false, lang };
+        if (ch === " ") return { r: 4, c: 0, z: 8, high: false, lang };
+        for (const l of [lang, lang === "ru" ? "en" : "ru"])
+          for (const high of [false, true]) {
+            const rows = (high ? shift : layout)[l];
+            for (let r = 0; r < 4; r++) {
+              let c = rows[r].indexOf(ch);
+              if (c >= 0) return { r, c, z: +zones[r][c], high, lang: l };
+            }
+          }
+      }
+
+      let page = "train",
+        unit,
+        run,
+        last,
+        board = "",
+        duration = 60;
+
+      function start(u) {
+        if (!u.language && db.lang !== u.lang) {
+          db.lang = u.lang;
+          save();
+        }
+        unit = u;
+        run = {
+          n: 0,
+          keys: 0,
+          wrong: 0,
+          started: null,
+          elapsed: 0,
+          paused: false,
+          done: false,
+          miss: "",
+          fix: new Set(),
+          pairs: new Map(),
+          prior: null,
+        };
+        page = "train";
+        render();
+      }
+      // Отсчёт идёт по монотонным часам. Отдельно храним время до последней паузы.
+      function elapsed() {
+        return run.elapsed + (run.started === null ? 0 : performance.now() - run.started);
+      }
+      function clock(ms) {
+        let n = Math.max(0, Math.floor(ms / 1000));
+        return [Math.floor(n / 60), n % 60].map((v) => String(v).padStart(2, "0")).join(":");
+      }
+      function metrics(n, w, ms, presses = n) {
+        return {
+          speed: ms >= 1000 ? Math.round((n * 60000) / ms) : 0,
+          accuracy: presses + w ? Math.round((presses * 1000) / (presses + w)) / 10 : 100,
+        };
+      }
+      function tick() {
+        if (page !== "train" || run.done) return;
+        const ms = elapsed(),
+          limit = unit.limit * 1000;
+        if (limit && ms >= limit) {
+          finish();
+          return;
+        }
+        const { speed, accuracy } = metrics(run.n, run.wrong, ms, run.keys);
+        $("#clock").textContent = clock(limit ? Math.ceil((limit - ms) / 1000) * 1000 : ms);
+        $("#speed").textContent = speed;
+        $("#accuracy").textContent = String(accuracy).replace(".", ",") + "%";
+        $("#count").textContent = unit.limit ? run.n + " зн." : run.n + " / " + unit.text.length;
+        $("#fill").style.width = (limit ? ms / limit : run.n / unit.text.length) * 100 + "%";
+      }
+      function pause() {
+        if (!run.paused && run.started !== null) {
+          run.elapsed = elapsed();
+          run.started = null;
+          run.paused = true;
+          run.prior = null;
+          update();
+        }
+      }
+      function resume() {
+        if (run.paused && page === "train") {
+          run.paused = false;
+          run.started = performance.now();
+          update();
+        }
+      }
+      function openBox(title, body) {
+        if (page === "train") pause();
+        modal.innerHTML = `<div class="stack"><div class="row"><h2>${title}</h2><button class="icon" id="close" title="Закрыть">${icon("close")}</button></div>${body}</div>`;
+        $("#close").onclick = () => modal.close();
+        modal.showModal();
+      }
+      $("#help").onclick = () =>
+        openBox(
+          "Как заниматься",
+          `
+<p>Положите левую руку на <b>Ф Ы В А</b>, правую на <b>О Л Д Ж</b>. На клавишах А и О есть выступы для указательных пальцев. Пробел нажимайте большим пальцем.</p>
+<p>Выберите нужную раскладку в Windows сочетанием <b>Win + Пробел</b>. Переключатель RU / EN меняет язык заданий. Печатайте с выделенного символа. Таймер запустится с первого нажатия.</p>
+<p>При ошибке курсор ждёт верный символ. Стирать ничего не нужно. Подчёркивание отмечает исправления. <b>Esc</b> ставит занятие на паузу.</p>
+<p>Скорость показывает число верных знаков за минуту. Точность равна доле верных нажатий. В первую секунду скорость не рассчитывается.</p>
+<p><b>Новое задание</b> меняет текст или создаёт другой вариант текущего урока. Круговая стрелка начинает тот же вариант заново.</p>
+<p>В режиме <b>Программист</b> выберите C++ или Python и включите английскую раскладку. Знак ↵ означает Enter. В начале строки точка · обозначает пробел. Четыре пробела отступа можно ввести одной клавишей Tab. Код не исполняется.</p>
+<p>После занятия выберите «Отработать» и затем «Проверить себя». Тренажёр сравнит две попытки на одном тексте.</p>
+<p class="muted">История хранится в этом браузере. Введённые тексты и слова остаются только в памяти открытой страницы.</p>`,
+        );
+      function confirmAction(fn) {
+        if (!run.done && (run.n || run.wrong)) {
+          openBox(
+            "Прервать занятие?",
+            '<p>Текущая попытка не попадёт в историю.</p><div class="flex"><button id="leave" class="primary">Прервать</button><button id="stay" class="outline">Остаться</button></div>',
+          );
+          $("#leave").onclick = () => {
+            modal.close();
+            fn();
+          };
+          $("#stay").onclick = () => {
+            modal.close();
+            resume();
+          };
+        } else fn();
+      }
+      function go(to) {
+        if (to === "train" && !unit.language && unit.lang !== db.lang) {
+          db.lang = unit.lang;
+          save();
+        }
+        if (page === "train" && to !== "train") pause();
+        page = to;
+        render();
+      }
+      $$("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
+      function langBar() {
+        return `<div class="seg lang" aria-label="Язык заданий">${["ru", "en"].map((l) => `<button data-lang="${l}" class="${db.lang === l ? "on" : ""}">${l.toUpperCase()}</button>`).join("")}</div>`;
+      }
+      function render() {
+        $$("nav button").forEach((b) => b.classList.toggle("on", b.dataset.go === page));
+        if (page === "course") lessons();
+        else if (page === "log") logPage();
+        else if (run.done) result();
+        else training();
+        $$("[data-lang]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              if (db.lang === b.dataset.lang) return;
+              const change = () => {
+                db.lang = b.dataset.lang;
+                save();
+
+                if (page === "train") start(regular(unit.mode === "time"));
+                else render();
+              };
+              if (page === "course") change();
+              else confirmAction(change);
+            }),
+        );
+        icons();
+      }
+      function training() {
+        const isCode = unit.mode === "code",
+          special = !["text", "time", "code"].includes(unit.mode);
+        const canGenerate = ["text", "time", "course", "code"].includes(unit.mode);
+        const langControl = isCode
+          ? `<div class="seg lang" aria-label="Язык программирования">${languages.map((lang) => `<button data-code="${lang}" class="${unit.language === lang ? "on" : ""}">${lang}</button>`).join("")}</div>`
+          : unit.language
+            ? ""
+            : langBar();
+        const generation = canGenerate
+          ? `<button class="outline" id="generate" data-icon="random">Новое задание</button>`
+          : "";
+        screenBox.innerHTML = `<div class="row head"><h1>${special ? unit.label : isCode ? "Программист" : "Тренировка"}</h1>
+<div class="tools">${langControl}${generation}<button id="custom" class="primary" data-icon="file">Свой текст</button></div></div>
+<section class="box session"><div class="row sessionTop"><div class="tools">
+<div class="seg"><button id="plain" class="${unit.mode === "text" ? "on" : ""}" data-icon="text">Текст</button><button id="timed" class="${unit.limit ? "on" : ""}" data-icon="time">На время</button><button id="code" class="${isCode ? "on" : ""}" data-icon="code">Программист</button>${special ? '<button class="on" id="special">' + (unit.mode === "course" ? "Урок" : unit.mode === "drill" ? "Повторение" : "Свой текст") + "</button>" : ""}</div>
+${isCode ? `<select id="topic" aria-label="Тема кода">${topics.map((item, i) => `<option value="${i}" ${area === i ? "selected" : ""}>${item}</option>`).join("")}</select>` : ""}
+ ${unit.limit ? '<select id="duration" aria-label="Время занятия">' + [15, 30, 60, 120].map((t) => '<option value="' + t + '" ' + (duration === t ? "selected" : "") + ">" + t + " с</option>").join("") + "</select>" : ""}
+ </div><div class="stats">
+ <div class="stat" title="Время">${icon("time")}<b id="clock"></b></div>
+ <div class="stat">${icon("speed")}<b id="speed"></b> зн/мин</div>
+ <div class="stat" title="Точность">${icon("aim")}<b id="accuracy"></b></div></div></div>
+ <div id="viewport" class="${unit.language ? "codeView" : ""}"><div id="copy"></div></div>
+ <div class="row foot"><div id="hint"></div><div class="tools"><span id="count"></span>
+ <button class="icon" id="pause" title="Пауза"></button><button class="icon" id="reset" data-icon="redo" title="Начать заново"></button>
+ ${unit.mode === "course" || unit.parts ? '<button class="icon" id="next" data-icon="next" title="' + (unit.parts ? "Следующий фрагмент" : unit.lesson < 7 ? "Следующий урок" : "К тренировке") + '"></button>' : ""}</div></div><div class="track"><div id="fill"></div></div></section>
+ <div class="row khead"><strong id="finger"></strong><button id="toggle" data-icon="hide">${db.keys ? "Скрыть" : "Показать"} клавиатуру</button></div>
+ <div id="keyboard" ${db.keys ? "" : "hidden"}><div class="keys"></div><div class="legend">${["Мизинец", "Безымянный", "Средний", "Левый указательный", "Правый указательный"].map((f, i) => `<span><i class="z${i}"></i>${f}</span>`).join("")}</div></div>`;
+        $("#plain").onclick = () => confirmAction(() => start(regular()));
+        $("#timed").onclick = () => confirmAction(() => start(regular(true)));
+        if ($("#special")) $("#special").onclick = () => confirmAction(() => start(unit));
+        if ($("#duration"))
+          $("#duration").onchange = (e) => {
+            let v = +e.target.value;
+            e.target.value = duration;
+            confirmAction(() => {
+              duration = v;
+              start(regular(true));
+            });
+          };
+        $("#custom").onclick = custom;
+        $("#pause").onclick = () => (run.paused ? resume() : pause());
+        $("#reset").onclick = () => confirmAction(() => start(unit));
+        if ($("#next")) $("#next").onclick = () => confirmAction(next);
+        if ($("#generate")) $("#generate").onclick = () => confirmAction(newTask);
+        $("#code").onclick = () => {
+          if (!isCode) confirmAction(() => start(programming()));
+        };
+        $$("[data-code]").forEach(
+          (btn) =>
+            (btn.onclick = () => {
+              if (unit.language !== btn.dataset.code)
+                confirmAction(() => start(programming(btn.dataset.code)));
+            }),
+        );
+        if ($("#topic"))
+          $("#topic").onchange = (e) => {
+            const choice = +e.target.value;
+            e.target.value = area;
+            confirmAction(() => start(programming(codeChoice, choice)));
+          };
+        $("#toggle").onclick = () => {
+          db.keys = !db.keys;
+          save();
+          $("#keyboard").hidden = !db.keys;
+          $("#toggle").innerHTML = icon("hide") + (db.keys ? "Скрыть" : "Показать") + " клавиатуру";
+          update();
+        };
+        $("#viewport").onclick = () => {
+          document.activeElement.blur();
+          resume();
+        };
+        board = "";
+        run.base = -1;
+        run.drawn = 0;
+        update();
+      }
+      function next() {
+        if (unit.parts && unit.part + 1 < unit.parts.length) return ownStart(unit.parts, unit.part + 1);
+        if (unit.mode === "course" && unit.lesson < 7) return lesson(unit.lesson + 1);
+        if (unit.mode === "code" || unit.language) return start(programming());
+        start(regular(!!unit.limit));
+      }
+      function keyboard(pos) {
+        const { lang, high, r, c, z } = pos,
+          token = lang + high;
+        if (board !== token) {
+          board = token;
+          const extra = (s, w, id = "") => `<div class="key extra" id="${id}" style="--w:${w}">${s}</div>`;
+          const before = [
+              "",
+              extra("Tab", 1.5, "tabKey"),
+              extra("Caps Lock", 1.8),
+              extra("Shift", 2.3, "ls"),
+            ],
+            after = [extra("⌫", 2), "", extra("Enter", 2.2, "k2-11"), extra("Shift", 2.7, "rs")];
+          $(".keys").innerHTML =
+            (high ? shift : layout)[lang]
+              .map(
+                (row, i) =>
+                  `<div class="keyrow">${before[i]}${[...row].map((k, j) => `<div id="k${i}-${j}" class="key z${zones[i][j]} ${i === 2 && [3, 6].includes(j) ? "home" : ""}">${esc(k.toUpperCase())}</div>`).join("")}${after[i]}</div>`,
+              )
+              .join("") +
+            `<div class="keyrow">${extra("Ctrl", 1.5)}${extra("Win", 1.25)}${extra("Alt", 1.25)}${extra("Пробел", 7, "k4-0")}${extra("Alt", 1.25)}${extra("Win", 1.25)}${extra("Ctrl", 1.5)}</div>`;
+        }
+        $$(".key.target,.key.miss").forEach((k) => k.classList.remove("target", "miss"));
+        $("#k" + r + "-" + c).classList.add("target");
+        $("#tabKey").classList.toggle("alternative", !!indentSize());
+        if (high) $(z <= 3 ? "#rs" : "#ls").classList.add("target");
+        const wrong = run.miss && locate(run.miss, lang);
+        if (wrong && wrong.lang === lang) $("#k" + wrong.r + "-" + wrong.c).classList.add("miss");
+      }
+      function update() {
+        if (page !== "train" || run.done) return;
+        tick();
+        if (run.done) return;
+        let n = run.n,
+          s = unit.text,
+          ch = s[n],
+          pos = locate(ch, unit.lang);
+        const view = $("#viewport"),
+          copy = $("#copy");
+        if (run.base < 0 || (!unit.language && n - run.base > 450)) {
+          run.base = unit.language ? 0 : Math.max(0, n - 140);
+          copy.innerHTML = unit.language
+            ? codeGlyphs(s)
+            : [...s.slice(run.base, run.base + 700)]
+                .map(
+                  (a, i) =>
+                    `<span class="${run.base + i < n ? "done" : ""}${run.fix.has(run.base + i) ? " fix" : ""}">${esc(a)}</span>`,
+                )
+                .join("");
+        }
+        if (unit.language && run.drawn !== n) {
+          for (let j = run.drawn ?? 0; j < n; j++)
+            copy.children[j].className = "done" + (run.fix.has(j) ? " fix" : "");
+          run.drawn = n;
+        }
+        const cur = copy.children[n - run.base],
+          prev = cur.previousElementSibling;
+        if (prev) prev.className = "done" + (run.fix.has(n - 1) ? " fix" : "");
+        cur.className = run.miss ? "now bad" : "now";
+        view.scrollTop = Math.max(0, cur.offsetTop - parseFloat(getComputedStyle(view).lineHeight) * 1.15);
+        const h = $("#hint"),
+          pb = $("#pause");
+        pb.hidden = run.started === null && !run.paused;
+        pb.innerHTML = icon(run.paused ? "play" : "pause");
+        pb.title = run.paused ? "Продолжить" : "Пауза";
+        pb.setAttribute("aria-label", pb.title);
+        h.classList.toggle("error", !!run.miss);
+        const keyname = (a) => (a === "\n" ? "Enter" : a === " " ? "пробел" : "«" + esc(a) + "»");
+        const mismatch =
+          run.miss &&
+          ((/[а-яё]/i.test(ch) && /[a-z]/i.test(run.miss)) ||
+            (/[a-z]/i.test(ch) && /[а-яё]/i.test(run.miss)));
+        h.innerHTML = run.paused
+          ? '<button class="primary" id="resume">Продолжить</button> Занятие на паузе'
+          : run.miss
+            ? mismatch
+              ? "Смените раскладку на " + pos.lang.toUpperCase() + " (Win + Пробел)"
+              : (ch.toLowerCase() === run.miss.toLowerCase()
+                  ? "Проверьте Shift и Caps Lock. "
+                  : "Нажато " + keyname(run.miss) + ". ") +
+                "Нужно " +
+                keyname(ch)
+            : unit.language
+              ? icon("code") +
+                (!n
+                  ? "Раскладка EN. Для переноса строки нажмите Enter."
+                  : ch === "\n"
+                    ? "Enter для перехода на новую строку"
+                    : indentSize()
+                      ? "Отступ: Tab или четыре пробела"
+                      : ch === " "
+                        ? "Нажмите пробел"
+                        : (unit.topic ? topics[unit.topic] + " · " : "") + "Ошибок: " + run.wrong)
+              : !n
+                ? icon("keys") + "Начните печатать для старта"
+                : "Ошибок за попытку: " + run.wrong;
+        if ($("#resume")) $("#resume").onclick = resume;
+        $("#finger").innerHTML = db.keys
+          ? icon("hand") +
+            fingers[pos.z] +
+            (pos.high ? " + Shift" : "") +
+            (pos.lang !== unit.lang ? " (" + pos.lang.toUpperCase() + ")" : "")
+          : "Без подсказок";
+        if (db.keys) keyboard(pos);
+      }
+      // В историю ошибок попадает ожидаемая пара. Курсор сдвигается только после верного знака.
+      function typeKey(key, step = 1) {
+        if (run.paused || run.done || page !== "train") return;
+        if (unit.limit && elapsed() >= unit.limit * 1000) return finish();
+        if (run.started === null) run.started = performance.now();
+        const s = unit.text,
+          n = run.n,
+          ch = s[n],
+          now = elapsed();
+        const letters = /[а-яёa-z0-9]/i;
+        let pair = n && letters.test(ch) && letters.test(s[n - 1]) ? s.slice(n - 1, n + 1) : ch;
+        let label = pair.toLowerCase();
+        let p = run.pairs.get(label) || { label, word: "", errors: 0, delays: [], count: 0 };
+        if (!p.word || (!p.errors && ch !== key)) {
+          const left = s
+              .slice(Math.max(0, n - 20), n)
+              .split(" ")
+              .pop(),
+            right = s.slice(n, n + 21).split(" ")[0];
+          p.word = ch === " " ? (left + " " + s.slice(n + 1, n + 21).split(" ")[0]).trim() : left + right;
+        }
+        if (unit.language && p.line === undefined) p.line = s.slice(0, n).split("\n").length - 1;
+        run.pairs.set(label, p);
+        if (ch === key) {
+          const delay = now - run.prior;
+          if (run.prior !== null && !run.miss && label.length === 2 && delay >= 40 && delay < 3000)
+            p.delays.push(delay);
+          run.prior = now;
+          p.count++;
+          run.n += step;
+          run.keys++;
+          run.miss = "";
+          if (run.n === s.length) return finish();
+        } else {
+          if (unit.language && !p.errors) {
+            const line = s.slice(0, n).split("\n").length - 1;
+            p.line = line;
+          }
+          p.errors++;
+          run.fix.add(n);
+          run.wrong++;
+          run.miss = key;
+        }
+        update();
+      }
+      document.addEventListener("keydown", (e) => {
+        if (modal.open || page !== "train" || run.done || e.ctrlKey || e.altKey || e.metaKey || e.isComposing)
+          return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          run.paused ? resume() : pause();
+          return;
+        }
+        if (e.target.tagName === "SELECT" && ["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) return;
+        if (
+          e.key === " " &&
+          e.target.tagName === "BUTTON" &&
+          e.target.matches(":focus-visible") &&
+          (!run.n || run.paused)
+        )
+          return;
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          return;
+        }
+        if (
+          unit.language &&
+          (e.key === "Enter" || (e.key === "Tab" && !e.shiftKey && indentSize())) &&
+          !run.paused
+        ) {
+          if (e.target.tagName === "BUTTON" && e.target.matches(":focus-visible")) return;
+          e.preventDefault();
+          if (e.repeat) return;
+          document.activeElement.blur();
+          if (e.key === "Enter") typeKey("\n");
+          else typeKey(" ", 4);
+          return;
+        }
+        if (e.key.length !== 1) return;
+        e.preventDefault();
+        if (e.repeat) return;
+        document.activeElement.blur();
+        typeKey(e.key);
+      });
+      window.addEventListener("blur", () => {
+        if (page === "train" && !run.done) pause();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && page === "train" && !run.done) pause();
+      });
+      setInterval(() => {
+        if (page === "train" && !run.paused && !run.done && run.started !== null) tick();
+      }, 100);
+
+      function median(values) {
+        let a = [...values].sort((a, b) => a - b);
+        return a.length ? (a[Math.floor(a.length / 2)] + a[Math.floor((a.length - 1) / 2)]) / 2 : 0;
+      }
+      // Пропускаем слишком короткие серии. Для остальных сравниваем медиану каждой пары с общей.
+      function analyze() {
+        const all = [...run.pairs.values()],
+          delays = all.flatMap((p) => p.delays),
+          mid = median(delays);
+        all.forEach((p) => (p.ms = Math.round(median(p.delays))));
+        const focus = all
+          .filter((p) => p.errors || (delays.length >= 5 && p.ms > mid * 1.5))
+          .sort((a, b) => b.errors - a.errors || b.ms - a.ms)
+          .slice(0, 3);
+        return { focus, mid: Math.round(mid) };
+      }
+      function finish() {
+        if (run.done) return;
+        const ms = Math.round(unit.limit ? Math.min(elapsed(), unit.limit * 1000) : elapsed()),
+          n = run.n,
+          w = run.wrong;
+        run.done = true;
+        run.started = null;
+        const { focus, mid } = analyze();
+        const rec = {
+          date: Date.now(),
+          label: unit.label,
+          lang: unit.lang,
+          mode: unit.mode,
+          n,
+          w,
+          ms: Math.round(ms),
+          presses: run.keys,
+          ...metrics(n, w, ms, run.keys),
+        };
+        db.history.unshift(rec);
+        db.history = db.history.slice(0, 200);
+        if (unit.mode === "course")
+          db.passed[unit.lang + unit.lesson] = Math.max(
+            db.passed[unit.lang + unit.lesson] || 0,
+            rec.accuracy,
+          );
+        save();
+        last = { rec, focus, mid };
+        render();
+      }
+      // После повтора возвращаемся к исходному заданию с теми же условиями.
+      function exercise(focus) {
+        if (unit.language) {
+          const lines = unit.text.split("\n"),
+            selected = new Set();
+          for (const p of focus) {
+            selected.add(p.line);
+            if (p.label === "\n" && p.line + 1 < lines.length) selected.add(p.line + 1);
+          }
+          return [...selected]
+            .sort((a, b) => a - b)
+            .map((i) => lines[i])
+            .join("\n");
+        }
+        return focus
+          .map(({ label, word }) =>
+            label === " " ? [word, word, word].join(" ") : [label, label, word, label, word].join(" "),
+          )
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+      function seconds(ms) {
+        return (ms / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " с";
+      }
+      function numbers(vals) {
+        return (
+          '<div class="numbers">' + vals.map(([v, k]) => `<div><b>${v}</b>${k}</div>`).join("") + "</div>"
+        );
+      }
+      function result() {
+        const { rec: r, focus, mid } = last,
+          base = unit.baseline,
+          drill = unit.mode === "drill";
+        const d = (a, b) => {
+          const x = Math.round((a - b) * 10) / 10;
+          return (x > 0 ? "+" : "") + String(x).replace(".", ",");
+        };
+        const showSpeed = (x) => (x.ms < 1000 ? "—" : x.speed);
+        screenBox.innerHTML = `<div class="row head"><h1>${base ? "Сравнение попыток" : drill ? "Повторение завершено" : "Результат тренировки"}</h1><span class="muted">${r.label} / ${r.lang.toUpperCase()}</span></div>
+ <section class="box stack">
+ <h2>${r.w === 0 ? "Без ошибок!" : r.n ? "Вы набрали " + r.n + " зн." : "Время вышло"}</h2>
+ ${numbers([
+   [showSpeed(r), "знаков в минуту"],
+   [String(r.accuracy).replace(".", ",") + "%", "точность"],
+   [r.w, "ошибок"],
+   [seconds(r.ms), "время"],
+ ])}
+ ${r.ms < 1000 ? '<p class="muted">Для расчёта скорости нужна хотя бы секунда.</p>' : ""}
+ ${
+   base
+     ? `<div class="stack"><h3>Тот же текст до и после повторения</h3><div class="wide"><table><tr><th>Попытка</th><th>Зн/мин</th><th>Точность</th><th>Ошибки</th></tr>
+ <tr><td>До</td><td>${showSpeed(base)}</td><td>${String(base.accuracy).replace(".", ",")}%</td><td>${base.w}</td></tr>
+ <tr><td>После</td><td>${showSpeed(r)}</td><td>${String(r.accuracy).replace(".", ",")}%</td><td>${r.w}</td></tr>
+ <tr class="accent"><td>Изменение</td><td>${base.ms >= 1000 && r.ms >= 1000 ? d(r.speed, base.speed) : "—"}</td><td>${d(r.accuracy, base.accuracy)} п. п.</td><td>${d(r.w, base.w)}</td></tr></table></div></div>`
+     : ""
+ }
+ ${
+   focus.length
+     ? `<h3>Что отработать</h3><div>${focus.map((p) => `<span class="pill">${p.label === "\n" ? "Enter" : p.label === " " ? "Пробел" : esc(p.label)} · ${p.errors ? "ошибок: " + p.errors : p.ms + " мс"}</span>`).join("")}</div>
+ <p class="muted">${focus.some((p) => !p.errors) ? "Медиана времени между символами равна " + mid + " мс. В подборку вошли переходы дольше 1,5 медианы. " : ""}${unit.language ? "Для повтора выбраны строки кода из задания." : "Упражнение включает сочетания и слова из вашего задания."}</p>
+ <p class="${unit.language ? "codePreview" : ""}" style="overflow-wrap:anywhere">${esc(exercise(focus))}</p>`
+     : `<p>${drill ? "Теперь повторите исходное задание и сравните результаты." : "Явных трудностей не обнаружено. Попробуйте другое задание или повторите это без клавиатуры на экране."}</p>`
+ }
+ <div class="flex">
+ ${drill ? '<button class="primary" id="check">Проверить себя</button>' : focus.length ? '<button class="primary" id="drill" data-icon="focus">Отработать</button>' : ""}
+ <button id="repeat" class="outline" data-icon="redo">Повторить</button>
+ <button id="next" class="outline" data-icon="next">${unit.language ? "Другой код" : unit.parts && unit.part + 1 < unit.parts.length ? "Следующий фрагмент" : unit.mode === "course" && unit.lesson < 7 ? "Следующий урок" : "Другой текст"}</button>
+ ${unit.mode === "course" ? '<button class="outline" id="variant" data-icon="random">Другой вариант урока</button>' : ""}
+ <button id="return">К тренировке</button></div></section>`;
+        if ($("#drill"))
+          $("#drill").onclick = () =>
+            start({
+              mode: "drill",
+              label: "Работа над ошибками",
+              text: exercise(focus),
+              lang: unit.lang,
+              language: unit.language,
+              origin: { ...unit, baseline: r },
+            });
+        if ($("#check")) $("#check").onclick = () => start(unit.origin);
+        $("#repeat").onclick = () => start(drill ? unit : { ...unit, baseline: r });
+        if ($("#variant")) $("#variant").onclick = newTask;
+        $("#next").onclick = next;
+        $("#return").onclick = () => start(regular());
+      }
+      function lessons() {
+        screenBox.innerHTML = `<div class="row head"><h1>Уроки</h1>${langBar()}</div><div class="stack"><p class="muted">Начните со среднего ряда. Переходите дальше, когда точность достигнет 95%. Каждый запуск даёт новое задание.</p><div class="lessons">${names
+          .map((name, i) => {
+            const best = db.passed[db.lang + i];
+            return `<button class="box" data-i="${i}"><span class="num">${best >= 95 ? "✓" : "0" + (i + 1)}</span><span><h3>${name}</h3><small>${descriptions[i]}</small>${best ? '<small class="accent">Лучшая точность ' + String(best).replace(".", ",") + "%</small>" : ""}</span></button>`;
+          })
+          .join("")}</div></div>`;
+        $$("[data-i]").forEach((b) => (b.onclick = () => confirmAction(() => lesson(+b.dataset.i))));
+      }
+      function lesson(i) {
+        start({
+          mode: "course",
+          lang: db.lang,
+          label: "Урок " + (i + 1) + ". " + names[i],
+          lesson: i,
+          text: lessonText(db.lang, i),
+        });
+      }
+      function logPage() {
+        const h = db.history;
+        screenBox.innerHTML = `<div class="row head"><h1>Статистика</h1>${h.length ? '<div class="tools"><button id="export" class="outline">Скачать CSV</button><button id="clear">Очистить</button></div>' : ""}</div>`;
+        if (!h.length) {
+          screenBox.innerHTML +=
+            '<div class="box stack"><h2>Здесь появятся ваши результаты</h2><p class="muted">Завершите первое занятие, чтобы увидеть скорость, точность и число ошибок.</p><div><button id="begin" class="primary">К тренировке</button></div></div>';
+          $("#begin").onclick = () => go("train");
+          return;
+        }
+        const sum = (k) => h.reduce((a, r) => a + r[k], 0),
+          n = sum("n"),
+          w = sum("w"),
+          chart = h
+            .filter((r) => r.ms >= 1000)
+            .slice(0, innerWidth < 600 ? 7 : 15)
+            .reverse(),
+          max = Math.max(1, ...chart.map((r) => r.speed));
+        const row = (r) => [
+          new Date(r.date).toLocaleString("ru-RU"),
+          r.label,
+          r.lang.toUpperCase(),
+          r.n,
+          r.ms < 1000 ? "—" : r.speed,
+          String(r.accuracy).replace(".", ",") + "%",
+          r.w,
+          seconds(r.ms),
+        ];
+        const heads = ["Дата", "Задание", "Язык", "Знаки", "Зн/мин", "Точность", "Ошибки", "Время"];
+        screenBox.innerHTML += `<div class="box stack"><h2>Последние занятия</h2>
+ ${numbers([
+   [h.length, "занятий"],
+   [n, "верных знаков"],
+   [
+     String(
+       metrics(
+         n,
+         w,
+         0,
+         h.reduce((a, r) => a + (r.presses ?? r.n), 0),
+       ).accuracy,
+     ).replace(".", ",") + "%",
+     "общая точность",
+   ],
+   [clock(sum("ms")), "общее время"],
+ ])}
+ ${chart.length ? `<h3>Скорость за последние занятия, зн/мин</h3><div id="chart">${chart.map((r) => `<div title="${r.label}" style="height:${Math.max(1, (100 * r.speed) / max)}%"><span>${r.speed}</span></div>`).join("")}</div>` : ""}
+ <div class="wide"><table><thead><tr>${heads.map((t) => "<th>" + t + "</th>").join("")}</tr></thead><tbody>${h
+   .map(
+     (r) =>
+       "<tr>" +
+       row(r)
+         .map((x) => "<td>" + esc(x) + "</td>")
+         .join("") +
+       "</tr>",
+   )
+   .join("")}</tbody></table></div>
+ <p class="muted">Браузер хранит до 200 последних занятий. История зависит от браузера и адреса страницы. Скачайте CSV перед переносом файла.</p></div>`;
+        $("#export").onclick = () => {
+          const data = [heads, ...h.map(row)]
+            .map((a) => a.map((x) => '"' + String(x).replaceAll('"', '""') + '"').join(";"))
+            .join("\r\n");
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob(["\ufeff" + data], { type: "text/csv;charset=utf-8" }));
+          a.download = "Takt.csv";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+        };
+        $("#clear").onclick = () => {
+          openBox(
+            "Очистить статистику?",
+            '<p>Все результаты и отметки уроков в этом браузере будут удалены.</p><div><button id="delete" class="primary">Удалить историю</button></div>',
+          );
+          $("#delete").onclick = () => {
+            db.history = [];
+            db.passed = {};
+            save();
+            modal.close();
+            render();
+          };
+        };
+      }
+      function normalize(s) {
+        const t = s
+          .normalize("NFC")
+          .replace(/[–—−]/g, "-")
+          .replace(/[«»„“”]/g, '"')
+          .replace(/[’‘]/g, "'")
+          .replace(/…/g, "...")
+          .replace(/\s+/gu, " ")
+          .trim();
+        if (!t) throw Error("Добавьте текст для занятия.");
+        if (t.length > 50000) throw Error("Оставьте до 50 000 знаков.");
+        const bad = [...new Set(t)].filter((c) => !locate(c, "ru"));
+        if (bad.length) throw Error("Замените неподдерживаемые символы: " + bad.slice(0, 6).join(" "));
+        return t;
+      }
+      // Делим длинный конспект по пробелам, ограничиваем длину и для строк без пробелов.
+      function parts(s) {
+        const list = [];
+        while (s.length > 450) {
+          let at = s.lastIndexOf(" ", 450);
+          if (at < 200) at = 450;
+          list.push(s.slice(0, at).trim());
+          s = s.slice(at).trim();
+        }
+        if (s) list.push(s);
+        return list;
+      }
+      function ownStart(list, i) {
+        const s = list[i],
+          l =
+            (s.match(/[a-z]/gi) || []).length > (s.match(/[а-яё]/gi) || []).length
+              ? "en"
+              : /[а-яё]/i.test(s)
+                ? "ru"
+                : db.lang;
+        db.lang = l;
+        save();
+        start({
+          mode: "custom",
+          text: s,
+          label: "Свой текст" + (list.length > 1 ? " (" + (i + 1) + " из " + list.length + ")" : ""),
+          parts: list,
+          part: i,
+          lang: l,
+        });
+      }
+      function custom() {
+        openBox(
+          "Свой текст",
+          `<p class="muted">Вставьте конспект или откройте TXT до 1 МБ в UTF-8 или Windows-1251. Для занятия можно оставить до 50 000 знаков. Длинный текст разделится на части до 450 знаков.</p>
+ <input id="file" type="file" accept=".txt,text/plain" aria-label="Открыть файл TXT">
+ <textarea id="input" placeholder="Например, строка из конспекта…" aria-label="Текст упражнения" spellcheck="false"></textarea>
+ <p class="muted">Переносы строк станут пробелами, длинное тире и фигурные кавычки заменятся клавиатурными знаками. При смене языка переключайте раскладку в Windows.</p>
+ <p role="alert" class="error" id="err"></p><div><button class="primary" id="use">Начать тренировку</button></div>`,
+        );
+        const input = $("#input"),
+          err = $("#err"),
+          file = $("#file"),
+          use = $("#use");
+        file.onchange = async () => {
+          const f = file.files[0];
+          if (!f) return;
+          input.value = "";
+          err.textContent = "";
+          use.disabled = true;
+          try {
+            if (!/\.txt$/i.test(f.name) || f.size > 1048576) throw Error("Нужен файл .txt размером до 1 МБ.");
+            const bytes = await f.arrayBuffer();
+            let value;
+            try {
+              value = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+            } catch {
+              value = new TextDecoder("windows-1251").decode(bytes);
+            }
+            if (/[\x00-\x08\x0e-\x1f]/.test(value))
+              throw Error("Не удалось прочитать файл. Пересохраните его в UTF-8.");
+            if (!value.trim()) throw Error("Файл пуст. Выберите другой.");
+            input.value = value;
+            if (value.length > 50000) err.textContent = "Оставьте в поле нужный фрагмент до 50 000 знаков.";
+          } catch (e) {
+            err.textContent = e.message;
+          } finally {
+            use.disabled = false;
+          }
+        };
+        use.onclick = () => {
+          try {
+            const list = parts(normalize(input.value));
+            modal.close();
+            confirmAction(() => ownStart(list, 0));
+          } catch (e) {
+            err.textContent = e.message;
+          }
+        };
+      }
+      theme();
+      start(regular());
+    </script>
+  </body>
+</html>
